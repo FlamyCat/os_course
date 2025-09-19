@@ -4,7 +4,7 @@
 #define EPS 1e-6
 
 bool try_parse(const char* envp, double *result) {
-    const int read = sscanf(envp, "argument=%lf", &result);
+    const int read = sscanf(envp, "argument=%lf", result);
 
     if (read != 1) {
         return false;
