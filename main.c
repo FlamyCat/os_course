@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <math.h>
 
-#define EPS 1e-6
+#define EPS 1e-9
 
 bool try_parse(const char* envp, double *result) {
     const int read = sscanf(envp, "argument=%lf", result);
