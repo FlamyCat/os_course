@@ -1,8 +1,8 @@
 #include <stdio.h>
 #include <unistd.h>
 
-int main(int argc, char* argv[]) {
-    pid_t pid = fork();
+int main(void) {
+    const pid_t pid = fork();
 
     switch (pid) {
         case -1:
