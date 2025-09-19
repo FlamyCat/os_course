@@ -29,7 +29,12 @@ bool get_arg_value(const char** envp, double *value) {
 
 int main(const int argc, const char *argv[], const char *envp[]) {
     double num;
-    scanf("%lf", &num);
+    const bool found_value = get_arg_value(envp, &num);
+
+    if (!found_value) {
+        printf("Аргумент (\"argument\") не задан в переменных среды или имеет некорректное значение");
+        return 1;
+    }
 
     if (num < 0) {
         printf("Число должно быть неотрицательным");
