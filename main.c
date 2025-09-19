@@ -28,8 +28,6 @@ bool get_arg_value(const char** envp, double *value) {
 }
 
 int main(const int argc, const char *argv[], const char *envp[]) {
-    printf("Введите число: ");
-
     double num;
     scanf("%lf", &num);
 
