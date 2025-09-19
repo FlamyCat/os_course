@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <unistd.h>
 
 int main(void) {
@@ -10,7 +11,9 @@ int main(void) {
             break;
         case 0:
             execle("/usr/bin/echo", "/usr/bin/echo", "Дочерний процесс - echo\n", (char*)NULL);
-            break;
+
+            perror("Ошибка при вызове execle");
+            exit(1);
         default:
             printf("Родительский процесс: %d\n", getpid());
             break;
