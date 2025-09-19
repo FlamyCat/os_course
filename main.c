@@ -10,7 +10,11 @@ int main(const int argc, const char* argv[]) {
     }
 
     double num;
-    sscanf(argv[1], "%lf", &num);
+    const int read = sscanf(argv[1], "%lf", &num);
+    if (read != 1) {
+        printf("Аргумент не является числом");
+        return 1;
+    }
 
     if (num < 0) {
         printf("Число должно быть неотрицательным");
