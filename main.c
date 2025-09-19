@@ -3,7 +3,31 @@
 
 #define EPS 1e-6
 
-int main() {
+bool try_parse(const char* envp, double *result) {
+    const int read = sscanf(envp, "argument=%lf", &result);
+
+    if (read != 1) {
+        return false;
+    }
+
+    return true;
+}
+
+bool get_arg_value(const char** envp, double *value) {
+    for (; *envp; envp++) {
+        double res;
+        const bool parsed_successfully = try_parse(*envp, &res);
+
+        if (parsed_successfully) {
+            *value = res;
+            return true;
+        }
+    }
+
+    return false;
+}
+
+int main(const int argc, const char *argv[], const char *envp[]) {
     printf("Введите число: ");
 
     double num;
