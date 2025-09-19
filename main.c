@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <math.h>
 
-#define EPS 1e-6
+#define EPS 1e-9
 
 int main(const int argc, const char* argv[]) {
     if (argc < 2) {
