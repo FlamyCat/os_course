@@ -3,11 +3,14 @@
 
 #define EPS 1e-6
 
-int main() {
-    printf("Введите число: ");
+int main(const int argc, const char* argv[]) {
+    if (argc < 2) {
+        printf("Число не передано");
+        return 1;
+    }
 
     double num;
-    scanf("%lf", &num);
+    sscanf(argv[1], "%lf", &num);
 
     if (num < 0) {
         printf("Число должно быть неотрицательным");
@@ -16,7 +19,7 @@ int main() {
 
     double res = 2;
     while (1) {
-        const double next = 1.0/2.0 * (res + num / res);
+        const double next = 1.0 / 2.0 * (res + num / res);
 
         const double fabs1 = fabs(next - res);
         if (fabs1 < EPS) {
