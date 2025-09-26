@@ -5,11 +5,9 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-int main()
-{
-    int     fd;
-    size_t  size;
-    char    string[] = "Hello, world!";
+int main() {
+    int fd;
+    constexpr char string[] = "Hello, world!";
     //
     // Clear the file creation mask of the current process so that
     // the access rights of the created file exactly match the open () call parameter.
@@ -28,7 +26,7 @@ int main()
     // Try to write 14 bytes from our array to the file,
     // i.e. the entire string "Hello, world!" along with the end-of-line sign.
     //
-    size = write(fd, string, 14);
+    const size_t size = write(fd, string, 14);
 
     if (size != 14) {
         printf("Can\'t write all string\n");
