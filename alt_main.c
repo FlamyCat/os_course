@@ -20,7 +20,7 @@ int main(void) {
         exit(-1);
     }
 
-    printf("Alt exit, resstring:%s\n", resstring);
+    printf("Alt exit, resstring: \"%s\"\n", resstring);
 
     if (close(fd) < 0) {
         printf("child: Can't close FIFO\n");
