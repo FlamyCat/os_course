@@ -5,69 +5,64 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-int main()
-{
-    int     fd, result;
+int main() {
+    int fd, result;
 
-    size_t  size;
-    char    resstring[14];
-    char    name[] = "aaa.fifo";
+    size_t size;
+    char resstring[14];
+    constexpr char name[] = "aaa.fifo";
 
-    (void)umask(0);
-
-    //if (mknod(name, S_IFIFO | 0666, 0) < 0) {
     if (mkfifo(name, 0666) < 0) {
-        printf("Can\'t create FIFO\n");
+        printf("Can't create FIFO\n");
         exit(-1);
     }
 
     if ((result = fork()) < 0) {
-        printf("Can\t fork child\n");
+        printf("Can't fork child\n");
         exit(-1);
-    } else if (result > 0) {
-
+    }
+    if (result > 0) {
         /* Parent process */
 
         if ((fd = open(name, O_WRONLY)) < 0) {
-            printf("Can\'t open FIFO for writting\n");
+            printf("Can't open FIFO for writing\n");
             exit(-1);
         }
 
         size = write(fd, "Hello, world!", 14);
 
         if (size != 14) {
-            printf("Can\'t write all string to FIFO\n");
+            printf("Can't write all string to FIFO\n");
             exit(-1);
         }
 
         if (close(fd) < 0) {
-            printf("parent: Can\'t close FIFO\n"); exit(-1);
+            printf("parent: Can't close FIFO\n");
+            exit(-1);
         }
 
         printf("Parent exit\n");
-
     } else {
-
         /* Child process */
 
         if ((fd = open(name, O_RDONLY)) < 0) {
-            printf("Can\'t open FIFO for reading\n");
+            printf("Can't open FIFO for reading\n");
             exit(-1);
         }
 
         size = read(fd, resstring, 14);
 
         if (size < 0) {
-            printf("Can\'t read string from FIFO\n");
+            printf("Can't read string from FIFO\n");
             exit(-1);
         }
 
         printf("Child exit, resstring:%s\n", resstring);
 
         if (close(fd) < 0) {
-            printf("child: Can\'t close FIFO\n"); exit(-1);
+            printf("child: Can't close FIFO\n");
+            exit(-1);
         }
-
     }
     return 0;
 }
