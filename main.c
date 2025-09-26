@@ -6,10 +6,8 @@
 #include <stdlib.h>
 
 int main() {
-    int fd, result;
+    int result;
 
-    size_t size;
-    char resstring[14];
     constexpr char name[] = "aaa.fifo";
 
     if (mkfifo(name, 0666) < 0) {
@@ -22,6 +20,7 @@ int main() {
         exit(-1);
     }
     if (result > 0) {
+        int fd;
         /* Parent process */
 
         if ((fd = open(name, O_WRONLY)) < 0) {
@@ -29,7 +28,7 @@ int main() {
             exit(-1);
         }
 
-        size = write(fd, "Hello, world!", 14);
+        const size_t size = write(fd, "Hello, world!", 14);
 
         if (size != 14) {
             printf("Can't write all string to FIFO\n");
@@ -42,8 +41,6 @@ int main() {
         }
 
         printf("Parent exit\n");
-    } else {
-        /* Child process */
     }
     return 0;
 }
