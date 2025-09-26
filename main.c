@@ -8,6 +8,8 @@
 int main() {
     constexpr char name[] = "aaa.fifo";
 
+    unlink(name);
+
     if (mkfifo(name, 0666) < 0) {
         printf("Can't create FIFO\n");
         exit(-1);
