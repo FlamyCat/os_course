@@ -1,31 +1,31 @@
-#include <sys/types.h>
 #include <unistd.h>
 #include <stdio.h>
 #include <stdlib.h>
 
-int main()
-{
-    int     fd[2], result;
+int main() {
+    int fd[2];
 
     size_t size;
-    char  resstring[14];
+    char resstring[14];
 
     if (pipe(fd) < 0) {
         printf("Can\'t open pipe\n");
         exit(-1);
     }
 
-    result = fork();
+    const int result = fork();
 
     if (result < 0) {
         printf("Can\'t fork child\n");
         exit(-1);
-    } else if (result > 0) {
+    }
 
+    if (result > 0) {
         /* Parent process */
 
         if (close(fd[0]) < 0) {
-            printf("parent: Can\'t close reading side of pipe\n"); exit(-1);
+            printf("parent: Can\'t close reading side of pipe\n");
+            exit(-1);
         }
 
         size = write(fd[1], "Hello, world!", 14);
@@ -36,17 +36,17 @@ int main()
         }
 
         if (close(fd[1]) < 0) {
-            printf("parent: Can\'t close writing side of pipe\n"); exit(-1);
+            printf("parent: Can\'t close writing side of pipe\n");
+            exit(-1);
         }
 
         printf("Parent exit\n");
-
     } else {
-
         /* Child process */
 
         if (close(fd[1]) < 0) {
-            printf("child: Can\'t close writing side of pipe\n"); exit(-1);
+            printf("child: Can\'t close writing side of pipe\n");
+            exit(-1);
         }
 
         size = read(fd[0], resstring, 14);
@@ -59,7 +59,8 @@ int main()
         printf("Child exit, resstring:%s\n", resstring);
 
         if (close(fd[0]) < 0) {
-            printf("child: Can\'t close reading side of pipe\n"); exit(-1);
+            printf("child: Can\'t close reading side of pipe\n");
+            exit(-1);
         }
     }
 
