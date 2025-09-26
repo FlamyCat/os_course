@@ -5,6 +5,22 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+void read_file(const int fd, const int size) {
+    char* buf = calloc(0, size);
+
+    const ssize_t ret_code = read(fd, buf, size);
+
+    if (ret_code < 0) {
+        printf("Ошибка при чтении файла\n");
+    } else if (ret_code == 0) {
+        printf("Достигнут конец файла");
+    }
+
+    printf("%s\n", buf);
+
+    free(buf);
+}
+
 int main() {
     int fd;
     constexpr char string[] = "Hello, world!";
