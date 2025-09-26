@@ -23,6 +23,11 @@ int main(void) {
 
     const int fd = open(name, O_RDONLY);
 
+    if (fd < 0) {
+        printf("[ALT MAIN] Can't open FIFO for reading\n");
+        exit(-1);
+    }
+
     const ssize_t size = read(fd, resstring, 14);
 
     if (size < 0) {
