@@ -2,28 +2,38 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <errno.h>
+#include <sys/stat.h>
 
 int main(void) {
     char resstring[14];
     constexpr char name[] = "aaa.fifo";
 
-    int fd;
-    if ((fd = open(name, O_RDONLY)) < 0) {
-        printf("Can't open FIFO for reading\n");
-        exit(-1);
+    const int ret_code = mkfifo(name, 0666);
+    if (ret_code < 0) {
+        if (errno == EEXIST) {
+            printf("[ALT MAIN] FIFO already exists, continuing\n");
+        } else {
+            printf("[ALT MAIN] Can't create FIFO\n");
+            exit(-1);
+        }
+    } else {
+        printf("[ALT MAIN] FIFO created successfully\n");
     }
+
+    const int fd = open(name, O_RDONLY);
 
     const ssize_t size = read(fd, resstring, 14);
 
     if (size < 0) {
-        printf("Can't read string from FIFO\n");
+        printf("[ALT MAIN] Can't read string from FIFO\n");
         exit(-1);
     }
 
-    printf("Alt exit, resstring: \"%s\"\n", resstring);
+    printf("[ALT MAIN] Exit, resstring: \"%s\"\n", resstring);
 
     if (close(fd) < 0) {
-        printf("child: Can't close FIFO\n");
+        printf("[ALT MAIN] Can't close FIFO\n");
         exit(-1);
     }
 }

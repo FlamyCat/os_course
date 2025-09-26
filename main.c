@@ -4,36 +4,43 @@
 #include <unistd.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <errno.h>
+#include <string.h>
 
 int main() {
     constexpr char name[] = "aaa.fifo";
 
-    unlink(name);
-
-    if (mkfifo(name, 0666) < 0) {
-        printf("Can't create FIFO\n");
-        exit(-1);
+    const int ret_code = mkfifo(name, 0666);
+    if (ret_code < 0) {
+        if (errno == EEXIST) {
+            printf("[MAIN] FIFO already exists, continuing\n");
+        } else {
+            printf("[MAIN] Can't create FIFO\n");
+            exit(-1);
+        }
+    } else {
+        printf("[MAIN] FIFO created successfully\n");
     }
 
     int fd;
 
     if ((fd = open(name, O_WRONLY)) < 0) {
-        printf("Can't open FIFO for writing\n");
+        printf("[MAIN] Can't open FIFO for writing\n");
         exit(-1);
     }
 
-    const size_t size = write(fd, "Hello, world!", 14);
+    const ssize_t size = write(fd, "Hello, world!", 14);
 
     if (size != 14) {
-        printf("Can't write all string to FIFO\n");
+        printf("[MAIN] Can't write all string to FIFO\n");
         exit(-1);
     }
 
     if (close(fd) < 0) {
-        printf("parent: Can't close FIFO\n");
+        printf("[MAIN] Can't close FIFO\n");
         exit(-1);
     }
 
-    printf("Parent exit\n");
+    printf("[MAIN] Exit\n");
     return 0;
 }
