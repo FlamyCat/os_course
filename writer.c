@@ -6,7 +6,8 @@
 
 int main(const int argc, char* argv[]) {
     if (argc < 2) {
-        printf("Недостаточно аргументов\n");
+        printf("[WRITER] There should be at least 2 args. "
+            "The second one must be the file descriptor.\n");
         exit(1);
     }
 
