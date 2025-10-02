@@ -15,7 +15,7 @@ int main(const int argc, char* argv[]) {
 
     const ssize_t size = write(fd, message, 4);
 
-    if (size != 14) {
+    if (size < 4) {
         printf("[WRITER] Can't fully write the string to pipe\n");
         exit(-1);
     }
