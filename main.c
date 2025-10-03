@@ -35,7 +35,7 @@ int main() {
             break;
         }
 
-        const ssize_t bytes = write(fd[1], data, sizeof(data));
+        const ssize_t bytes = write(fd[1], data, 1);
 
         if (bytes == -1) {
             if (errno == EAGAIN || errno == EWOULDBLOCK) {
