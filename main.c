@@ -49,6 +49,16 @@ int main() {
         }
     }
 
+    printf("\nAlternative answer:\n");
+
+    const long pipe_size = fcntl(fd[0], F_GETPIPE_SZ);
+    if (pipe_size == -1) {
+        printf("Failed to get pipe size\n");
+        exit(-1);
+    }
+
+    printf("Pipe capacity: %ld bytes\n", pipe_size);
+
     close(fd[0]);
     close(fd[1]);
     return 0;
