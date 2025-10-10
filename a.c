@@ -32,7 +32,7 @@ int main(void) {
     // The opcode is -1.
     //
     my_buf.sem_num = 0;
-    my_buf.sem_op = -1;
+    my_buf.sem_op = -5;
     my_buf.sem_flg = 0;
 
     if (semop(semaphore_id, &my_buf, 1) < 0) {
@@ -41,5 +41,9 @@ int main(void) {
     }
 
     printf("The condition is present\n");
+    if (semctl(semaphore_id, 1, IPC_RMID) == -1) {
+        perror("Failed to dispose semaphore\n");
+        exit(1);
+    }
     return 0;
 }
