@@ -36,9 +36,5 @@ int main(void) {
     }
 
     printf("The condition is present\n");
-    if (semctl(sem_id, 1, IPC_RMID) == -1) {
-        perror("Failed to dispose semaphore\n");
-        exit(1);
-    }
     return 0;
 }
