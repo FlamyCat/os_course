@@ -1,22 +1,22 @@
+// ReSharper disable CppVariableCanBeMadeConstexpr
 #include <sys/types.h>
 #include <sys/ipc.h>
 #include <sys/sem.h>
 #include <stdio.h>
 #include <stdlib.h>
 
-int main(int argc, char *argv[], char *envp[])
-{
-    int   semid;
-    char pathname[]="09-1a.c";
+int main(void) {
+    int sem_id;
+    const char pathname[] = "09-1a.c";
     key_t key;
-    struct sembuf mybuf;
+    struct sembuf my_buf;
 
-    if ((key = ftok(pathname,0)) < 0) {
+    if ((key = ftok(pathname, 0)) < 0) {
         printf("Can\'t generate key\n");
         exit(-1);
     }
 
-    if ((semid = semget(key, 1, 0666 | IPC_CREAT)) < 0) {
+    if ((sem_id = semget(key, 1, 0666 | IPC_CREAT)) < 0) {
         printf("Can\'t create semaphore set\n");
         exit(-1);
     }
@@ -26,11 +26,11 @@ int main(int argc, char *argv[], char *envp[])
     // The semaphore array consists of one semaphore with number 0.
     // The opcode is 1.
     //
-    mybuf.sem_num = 0;
-    mybuf.sem_op  = 1;
-    mybuf.sem_flg = 0;
+    my_buf.sem_num = 0;
+    my_buf.sem_op = 1;
+    my_buf.sem_flg = 0;
 
-    if (semop(semid, &mybuf, 1) < 0) {
+    if (semop(sem_id, &my_buf, 1) < 0) {
         printf("Can\'t add 1 to semaphore\n");
         exit(-1);
     }
