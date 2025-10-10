@@ -45,7 +45,7 @@ int main() {
 
     array[current_process_index] = ready;
     array[5] = 0;
-    while (array[other_process_index] && array[5] == 0) {}
+    while (array[other_process_index] == ready && array[5] == 0) {}
 
     if (new) {
         array[0] = 0;
