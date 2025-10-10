@@ -40,9 +40,12 @@ int main() {
     const int ready = 42;
     const int not_ready = 43;
 
-    array[2] = ready;
+    const int current_process_index = 3;
+    const int other_process_index = 4;
+
+    array[current_process_index] = ready;
     array[5] = 1;
-    while (array[3] && array[5] == 1) {}
+    while (array[other_process_index] && array[5] == 1) {}
 
     if (new) {
         array[0] = 1;
@@ -57,7 +60,7 @@ int main() {
     printf("Program 1 was spawn %d times, program 2 - %d times, total - %d times\n",
            array[0], array[1], array[2]);
 
-    array[2] = not_ready;
+    array[current_process_index] = not_ready;
 
     if (shmdt(array) < 0) {
         printf("Can't detach shared memory\n");
