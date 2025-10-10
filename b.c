@@ -31,7 +31,7 @@ int main() {
         new = 0;
     }
 
-    if ((array = (int*)shmat(shmid, nullptr, 0)) == (int*)(-1)) {
+    if ((array = (int*)shmat(shmid, nullptr, 0)) == (int*)-1) {
         printf("Can't attach shared memory\n");
         exit(-1);
     }
