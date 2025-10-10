@@ -19,7 +19,7 @@ void* mythread([[maybe_unused]] void* dummy) {
     //
     const pthread_t my_thread_id = pthread_self();
 
-    a = a + 1;
+    ++a;
     printf("Thread %lu, Calculation result = %d\n", my_thread_id, a);
     return NULL;
 }
@@ -28,25 +28,26 @@ void* mythread([[maybe_unused]] void* dummy) {
   The main() function is also an associated function of the main thread.
 **/
 int main() {
-    pthread_t thid;
+    constexpr int number_of_threads = 2;
+    pthread_t thread_ids[number_of_threads];
     //
     // Try to create a new thread of execution associated with the mythread () function.
     // Pass it NULL as a parameter. If it succeeds,
     // the identifier of the new thread is written into the thid variable.
     // If an error occurs, stop working.
     //
-    const int result = pthread_create(&thid, nullptr, mythread, nullptr);
+    for (auto i = 0; i < number_of_threads; ++i) {
+        const int result = pthread_create(&thread_ids[i], nullptr, mythread, nullptr);
 
-    if (result != 0) {
-        printf("Error on thread create, return value = %d\n", result);
-        exit(-1);
+        if (result != 0) {
+            printf("Error on thread %d create, return value = %d\n", i, result);
+            exit(-1);
+        }
     }
-
-    printf("Thread created, thid = %lu\n", thid);
 
     const pthread_t my_thread_id = pthread_self();
 
-    a = a + 1;
+    ++a;
 
     printf("Thread %lu, Calculation result = %d\n", my_thread_id, a);
     //
@@ -55,7 +56,9 @@ int main() {
     // the spawned thread is executed, which will automatically cause it to terminate,
     // distorting the results.
     //
-    pthread_join(thid, nullptr);
+    for (auto i = 0; i < number_of_threads; ++i) {
+        pthread_join(thread_ids[i], nullptr);
+    }
 
     return 0;
 }
