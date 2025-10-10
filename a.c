@@ -34,9 +34,18 @@ int main() {
     }
 
     if ((semid = semget(key, 1, 0666 | IPC_CREAT | IPC_EXCL)) < 0) {
-        printf("Can't create semaphore\n");
-        exit(-1);
+        if (errno != EEXIST) {
+            printf("Can't create semaphore\n");
+            exit(-1);
+        }
+
+        if ((semid = semget(key, 1, 0)) < 0) {
+            printf("Can't find semaphore set\n");
+            exit(-1);
+        }
     }
+
+    semctl(semid, 0, SETVAL, 1);
 
     if ((array = (int*)shmat(shmid, nullptr, 0)) == (int*)-1) {
         printf("Can't attach shared memory\n");
