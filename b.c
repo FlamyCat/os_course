@@ -7,7 +7,7 @@
 
 int main(void) {
     int sem_id;
-    const char pathname[] = "09-1a.c";
+    const char pathname[] = "../a.c";
     key_t key;
     struct sembuf my_buf;
 

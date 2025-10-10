@@ -7,7 +7,7 @@
 
 int main(void) {
     int semaphore_id; // IPC descriptor for an array of IPC semaphores
-    const char pathname[] = "09-1a.c"; // The file name used to generate the key.
+    const char pathname[] = "../a.c"; // The file name used to generate the key.
     // A file with this name must exist in the current directory
     key_t key; // IPC key
     struct sembuf my_buf; // Structure for specifying operations on a semaphore.
