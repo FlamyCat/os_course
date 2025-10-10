@@ -58,7 +58,6 @@ int main() {
         array[2] = 1;
     } else {
         array[1] += 1;
-        for (long i = 0; i < 2000000000L; i++) {}
         array[2] += 1;
     }
 
