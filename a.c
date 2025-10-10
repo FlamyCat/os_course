@@ -10,7 +10,7 @@ int main() {
     int* array;
     int shmid;
     int new = 1;
-    const char pathname[] = "07-3a.c";
+    const char pathname[] = "../a.c";
     key_t key;
 
     if ((key = ftok(pathname, 0)) < 0) {
