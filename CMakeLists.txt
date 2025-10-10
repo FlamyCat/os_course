@@ -4,3 +4,4 @@ project(os_course C)
 set(CMAKE_C_STANDARD 23)
 
 add_executable(os_course a.c)
+add_executable(os_course_b b.c)
