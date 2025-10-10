@@ -4,7 +4,7 @@
 
 int a = 0;
 
-void* mythread([[maybe_unused]] void* dummy) {
+void* my_thread([[maybe_unused]] void* dummy) {
     const pthread_t my_thread_id = pthread_self();
 
     ++a;
@@ -17,7 +17,7 @@ int main() {
     pthread_t thread_ids[number_of_threads];
 
     for (auto i = 0; i < number_of_threads; ++i) {
-        const int result = pthread_create(&thread_ids[i], nullptr, mythread, nullptr);
+        const int result = pthread_create(&thread_ids[i], nullptr, my_thread, nullptr);
 
         if (result != 0) {
             printf("Error on thread %d create, return value = %d\n", i, result);
