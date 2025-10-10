@@ -18,13 +18,14 @@ int main() {
         exit(-1);
     }
 
-    if ((shmid = shmget(key, 3 * sizeof(int), 0666 | IPC_CREAT | IPC_EXCL)) < 0) {
+    unsigned long shmem_size = 6 * sizeof(int);
+    if ((shmid = shmget(key, shmem_size, 0666 | IPC_CREAT | IPC_EXCL)) < 0) {
         if (errno != EEXIST) {
             printf("Can\'t create shared memory\n");
             exit(-1);
         }
 
-        if ((shmid = shmget(key, 3 * sizeof(int), 0)) < 0) {
+        if ((shmid = shmget(key, shmem_size, 0)) < 0) {
             printf("Can\'t find shared memory\n");
             exit(-1);
         }
@@ -35,6 +36,16 @@ int main() {
         printf("Can't attach shared memory\n");
         exit(-1);
     }
+
+    const int ready = 42;
+    const int not_ready = 43;
+
+    const int current_process_index = 4;
+    const int other_process_index = 3;
+
+    array[current_process_index] = ready;
+    array[5] = 0;
+    while (array[other_process_index] && array[5] == 0) {}
 
     if (new) {
         array[0] = 0;
@@ -48,6 +59,8 @@ int main() {
 
     printf("Program 1 was spawn %d times, program 2 - %d times, total - %d times\n",
            array[0], array[1], array[2]);
+
+    array[current_process_index] = not_ready;
 
     if (shmdt(array) < 0) {
         printf("Can't detach shared memory\n");
