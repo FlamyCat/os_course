@@ -1,25 +1,27 @@
-#include <sys/types.h>
+// ReSharper disable CppUseAutoForNumeric
 #include <unistd.h>
 #include <stdio.h>
 #include <stdlib.h>
 
 int main() {
-    int fd[2], result;
+    int fd[2];
 
-    size_t size;
-    char resstring[14];
+    ssize_t size;
+    char res_string[14];
 
     if (pipe(fd) < 0) {
         printf("Can\'t open pipe\n");
         exit(-1);
     }
 
-    result = fork();
+    const int result = fork();
 
     if (result < 0) {
         printf("Can\'t fork child\n");
         exit(-1);
-    } else if (result > 0) {
+    }
+
+    if (result > 0) {
         /* Parent process */
 
         if (close(fd[0]) < 0) {
@@ -55,7 +57,7 @@ int main() {
             exit(-1);
         }
 
-        printf("Child exit, resstring:%s\n", resstring);
+        printf("Child exit, res_string: %s\n", res_string);
 
         if (close(fd[0]) < 0) {
             printf("child: Can\'t close reading side of pipe\n");
