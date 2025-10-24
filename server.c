@@ -11,13 +11,13 @@ int main(void) {
     key_t key;
 
     if ((key = ftok(pathname, 0)) < 0) {
-        printf("Can\'t generate key\n");
+        printf("Не удалось сгенерировать ключ\n");
         exit(-1);
     }
 
     int msg_queue_id;
     if ((msg_queue_id = msgget(key, 0666 | IPC_CREAT)) < 0) {
-        printf("Can\'t get msqid\n");
+        printf("Не удалось получить ID очереди\n");
         exit(-1);
     }
 
@@ -26,7 +26,7 @@ int main(void) {
     while (1) {
         const size_t max_len = sizeof(msg.num);
         if (msgrcv(msg_queue_id, &msg, max_len, 0, 0) < 0) {
-            printf("Can\'t receive message from queue\n");
+            printf("Не удалось прочитать сообщение\n");
             exit(-1);
         }
 
@@ -34,7 +34,7 @@ int main(void) {
         reply.message_type = SERVER_REPLY;
         reply.num = msg.num * msg.num;
         if (msgsnd(msg_queue_id, &reply, max_len, 0) < 0) {
-            printf("Can\'t send message to queue\n");
+            printf("Не удалось отправить ответ клиенту\n");
             msgctl(msg_queue_id, IPC_RMID, nullptr);
             exit(-1);
         }
