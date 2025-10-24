@@ -25,7 +25,7 @@ int main(void) {
     struct message reply;
 
     while (1) {
-        const size_t max_len = sizeof(msg.body.num);
+        const size_t max_len = sizeof(msg.body);
         if (msgrcv(msg_queue_id, &msg, max_len, -TERMINATION_REQUEST, 0) < 0) {
             printf("Не удалось прочитать сообщение\n");
             exit(-1);
