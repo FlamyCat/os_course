@@ -6,4 +6,6 @@ struct message {
     double num;
 };
 
+#define SERVER_REPLY 1
+
 #endif //OS_COURSE_MESSAGE_H
