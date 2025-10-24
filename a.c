@@ -44,7 +44,7 @@ int main(void) {
         message_buffer.message_type = 1;
         strcpy(message_buffer.body.msg, "Hello, b!");
         message_buffer.body.pid = getpid();
-        len = sizeof(struct message_buf);
+        len = sizeof(message_buffer.body);
         //
         // Send the message. If there is an error,
         // report it and delete the message queue from the system.
