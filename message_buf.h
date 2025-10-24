@@ -1,6 +1,5 @@
 #ifndef OS_COURSE_MESSAGE_BUF_H
 #define OS_COURSE_MESSAGE_BUF_H
-#include <signal.h>
 
 struct message_buf {
     long message_type;
