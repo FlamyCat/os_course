@@ -1,3 +1,42 @@
+// ReSharper disable CppVariableCanBeMadeConstexpr
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/ipc.h>
+#include <sys/msg.h>
+#include <sys/types.h>
+#include "message.h"
+
 int main(void) {
-    return 0;
+    const char pathname[] = "../server.c";
+    key_t key;
+
+    if ((key = ftok(pathname, 0)) < 0) {
+        printf("Can\'t generate key\n");
+        exit(-1);
+    }
+
+    int msg_queue_id;
+    if ((msg_queue_id = msgget(key, 0666 | IPC_CREAT)) < 0) {
+        printf("Can\'t get msqid\n");
+        exit(-1);
+    }
+
+    struct message msg;
+
+    while (1) {
+        const size_t max_len = sizeof(msg.num);
+        if (msgrcv(msg_queue_id, &msg, max_len, 0, 0) < 0) {
+            printf("Can\'t receive message from queue\n");
+            exit(-1);
+        }
+
+        struct message reply;
+        reply.message_type = SERVER_REPLY;
+        reply.num = msg.num * msg.num;
+        if (msgsnd(msg_queue_id, &reply, max_len, 0) < 0) {
+            printf("Can\'t send message to queue\n");
+            msgctl(msg_queue_id, IPC_RMID, nullptr);
+            exit(-1);
+        }
+    }
 }
