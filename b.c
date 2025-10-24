@@ -1,39 +1,38 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
 #include <sys/ipc.h>
 #include <sys/msg.h>
 #include <sys/types.h>
 #include "message_buf.h"
+#include "message_types.h"
 
-#define LAST_MESSAGE 255
+#define LAST_MESSAGE 1
 
 int main(void) {
-    int message_queue_id;
+    int msg_queue_id;
     char pathname[] = "../a.c";
     key_t key;
 
-    struct message_buf message_buffer;
+    struct message_buf received_message_buffer;
+    struct message_buf sent_message_buffer;
 
     if ((key = ftok(pathname, 0)) < 0) {
         printf("Can\'t generate key\n");
         exit(-1);
     }
 
-    if ((message_queue_id = msgget(key, 0666 | IPC_CREAT)) < 0) {
+    if ((msg_queue_id = msgget(key, 0666 | IPC_CREAT)) < 0) {
         printf("Can\'t get msqid\n");
         exit(-1);
     }
 
     while (1) {
-        size_t len;
-        //
-        // In an infinite loop, accept messages of any type in FIFO order
-        // with a maximum length of 81 characters
-        // until a message of type LAST_MESSAGE is received.
-        //
-        int maxlen = sizeof(message_buffer);
+        int maxlen = sizeof(received_message_buffer.body);
+        size_t len = maxlen;
 
-        if ((len = msgrcv(message_queue_id, (struct msgbuf *)&message_buffer, maxlen, 0, 0)) < 0) {
+        if ((len = msgrcv(msg_queue_id, (struct msgbuf *)&received_message_buffer, maxlen, 0, 0)) < 0) {
             printf("Can\'t receive message from queue\n");
             exit(-1);
         }
@@ -42,11 +41,21 @@ int main(void) {
         // then terminate and remove the message queue from the system.
         // Otherwise, print the text of the received message.
         //
-        if (message_buffer.message_type == LAST_MESSAGE) {
-            msgctl(message_queue_id, IPC_RMID, nullptr);
+        if (received_message_buffer.message_type == LAST_MESSAGE) {
             exit(0);
         }
 
-        printf("message type = %ld, info = \"%s\" (received from procces %d)\n", message_buffer.message_type, message_buffer.body.msg, message_buffer.body.pid);
+        printf("message type = %ld, info = \"%s\" (received from process %d)\n", received_message_buffer.message_type, received_message_buffer.body.msg, received_message_buffer.body.pid);
+
+        sent_message_buffer.message_type = MESSAGE_FROM_B;
+        strcpy(sent_message_buffer.body.msg, "Hello, A!");
+        sent_message_buffer.body.pid = getpid();
+
+        // Send response
+        len = sizeof(sent_message_buffer.body);
+        if (msgsnd(msg_queue_id, (struct msgbuf*)&sent_message_buffer, len, 0) < 0) {
+            printf("Can\'t send message to queue\n");
+            exit(-1);
+        }
     }
 }

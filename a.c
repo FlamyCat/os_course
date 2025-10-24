@@ -1,4 +1,5 @@
 // ReSharper disable CppVariableCanBeMadeConstexpr
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -7,8 +8,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include "message_buf.h"
-
-#define LAST_MESSAGE 255 // Message type for termination of program 11-1b.c
+#include "message_types.h"
 
 int main(void) {
     int msg_queue_id; // IPC descriptor for the message queue
@@ -34,38 +34,52 @@ int main(void) {
 
     /* Send information */
 
-    struct message_buf message_buffer;
+    struct message_buf sent_message_buffer;
+    struct message_buf received_message_buffer;
 
     for (int i = 1; i <= 5; i++) {
         //
         // Fill in the structure for the message and
         // determine the length of the informative part.
         //
-        message_buffer.message_type = 1;
-        strcpy(message_buffer.body.msg, "Hello, b!");
-        message_buffer.body.pid = getpid();
-        len = sizeof(struct message_buf);
+        sent_message_buffer.message_type = MESSAGE_FROM_A;
+        strcpy(sent_message_buffer.body.msg, "Hello, B!");
+        sent_message_buffer.body.pid = getpid();
+        len = sizeof(sent_message_buffer.body);
         //
         // Send the message. If there is an error,
         // report it and delete the message queue from the system.
         //
-        if (msgsnd(msg_queue_id, (struct msgbuf*)&message_buffer, len, 0) < 0) {
+        if (msgsnd(msg_queue_id, (struct msgbuf*)&sent_message_buffer, len, 0) < 0) {
             printf("Can\'t send message to queue\n");
             msgctl(msg_queue_id, IPC_RMID, nullptr);
             exit(-1);
         }
     }
 
-    /* Send the last message */
-
-    message_buffer.message_type = LAST_MESSAGE;
+    // Tell b we're done
+    sent_message_buffer.message_type = LAST_MESSAGE;
     len = 0;
 
-    if (msgsnd(msg_queue_id, (struct msgbuf*)&message_buffer, len, 0) < 0) {
+    if (msgsnd(msg_queue_id, (struct msgbuf*)&sent_message_buffer, len, 0) < 0) {
         printf("Can\'t send message to queue\n");
         msgctl(msg_queue_id, IPC_RMID, nullptr);
         exit(-1);
     }
 
+    // Get messages from b
+    for (int i = 0; i < 5; i++) {
+        int maxlen = sizeof(received_message_buffer);
+
+        if ((len = msgrcv(msg_queue_id, (struct msgbuf*)&received_message_buffer, maxlen, MESSAGE_FROM_B, 0)) < 0) {
+            printf("Can\'t receive message from queue\n");
+            exit(-1);
+        }
+
+        printf("message type = %ld, info = \"%s\" (received from process %d)\n", received_message_buffer.message_type,
+               received_message_buffer.body.msg, received_message_buffer.body.pid);
+    }
+
+    msgctl(msg_queue_id, IPC_RMID, nullptr);
     return 0;
 }
