@@ -7,5 +7,6 @@ struct message {
 };
 
 #define SERVER_REPLY 1
+#define CLIENT_REQUEST 2
 
 #endif //OS_COURSE_MESSAGE_H
