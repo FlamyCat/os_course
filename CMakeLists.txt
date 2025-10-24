@@ -3,4 +3,5 @@ project(os_course C)
 
 set(CMAKE_C_STANDARD 23)
 
-add_executable(os_course server.c)
+add_executable(os_course server.c
+        message.h)
