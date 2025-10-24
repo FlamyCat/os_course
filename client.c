@@ -7,7 +7,7 @@
 #include "message.h"
 
 int main(void) {
-    pid_t client_id = getpid();
+    const pid_t client_id = getpid();
 
     printf("Введите вещественное число: ");
     double num;
@@ -33,16 +33,17 @@ int main(void) {
     struct message msg;
     msg.message_type = CLIENT_REQUEST;
     msg.body.num = num;
+    msg.body.pid = client_id;
 
-    const size_t max_len = sizeof(msg.body.num);
-    if (msgsnd(msg_queue_id, &msg, max_len, 0) < 0) {
+    const size_t len = sizeof(msg.body);
+    if (msgsnd(msg_queue_id, &msg, len, 0) < 0) {
         printf("Не удалось отправить сообщение на сервер\n");
         msgctl(msg_queue_id, IPC_RMID, nullptr);
         exit(-1);
     }
 
     struct message reply;
-    if (msgrcv(msg_queue_id, &reply, max_len, client_id, 0) < 0) {
+    if (msgrcv(msg_queue_id, &reply, len, client_id, 0) < 0) {
         printf("Не удалось прочитать ответ сервера\n");
         exit(-1);
     }
