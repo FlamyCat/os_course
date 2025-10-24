@@ -1,3 +1,4 @@
+// ReSharper disable CppVariableCanBeMadeConstexpr
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -9,11 +10,11 @@
 
 int main(void) {
     int msqid; // IPC descriptor for the message queue
-    char pathname[] =
+    const char pathname[] =
         "11-1a.c"; // The file name used to generate the key.
     // A file with this name must exist in the current directory.
     key_t key; // IPC key
-    int i, len; // Cycle counter and the length of the informative part of the
+    size_t len; // Cycle counter and the length of the informative part of the
     // message
 
     struct mymsgbuf // Custom structure for the message
@@ -37,7 +38,7 @@ int main(void) {
 
     /* Send information */
 
-    for (i = 1; i <= 5; i++) {
+    for (int i = 1; i <= 5; i++) {
         //
         // Fill in the structure for the message and
         // determine the length of the informative part.
@@ -51,7 +52,7 @@ int main(void) {
         //
         if (msgsnd(msqid, (struct msgbuf*)&mybuf, len, 0) < 0) {
             printf("Can\'t send message to queue\n");
-            msgctl(msqid, IPC_RMID, (struct msqid_ds*)NULL);
+            msgctl(msqid, IPC_RMID, nullptr);
             exit(-1);
         }
     }
@@ -63,7 +64,7 @@ int main(void) {
 
     if (msgsnd(msqid, (struct msgbuf*)&mybuf, len, 0) < 0) {
         printf("Can\'t send message to queue\n");
-        msgctl(msqid, IPC_RMID, (struct msqid_ds*)NULL);
+        msgctl(msqid, IPC_RMID, nullptr);
         exit(-1);
     }
 
