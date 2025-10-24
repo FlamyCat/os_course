@@ -3,10 +3,12 @@
 
 struct message {
     long message_type;
-    double num;
+    struct {
+        double num;
+        pid_t pid;
+    } body;
 };
 
-#define SERVER_REPLY 1
-#define CLIENT_REQUEST 2
+#define CLIENT_REQUEST 1
 
 #endif //OS_COURSE_MESSAGE_H
