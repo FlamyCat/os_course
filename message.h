@@ -10,5 +10,6 @@ struct message {
 };
 
 #define CLIENT_REQUEST 1
+#define TERMINATION_REQUEST 2
 
 #endif //OS_COURSE_MESSAGE_H
