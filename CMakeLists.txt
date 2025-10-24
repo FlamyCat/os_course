@@ -5,3 +5,4 @@ set(CMAKE_C_STANDARD 23)
 
 add_executable(os_course server.c
         message.h)
+add_executable(client client.c)
