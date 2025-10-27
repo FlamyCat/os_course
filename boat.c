@@ -1,3 +1,26 @@
+/*
+ * ОПИСАНИЕ АЛГОРИТМА
+ *
+ * На все программы один семафор - S.
+ *
+ * Сам алгоритм:
+ *
+ * S = 0
+ * write(vacant_seats, N * K)    // инициализация разделяемой памяти, хранящей количество свободных мест
+ *
+ * A(S, 1)
+ * while (1) {
+ *     D(S, 1)
+ *     if (vacant_seats == 0) {
+ *         vacant_seats = 0;
+ *         A(S, 1)
+ *         if (trips == 0) {
+ *             exit
+ *         }
+ *     }
+ *     A(S, 1)
+ */
+
 // ReSharper disable CppVariableCanBeMadeConstexpr
 #include <errno.h>
 #include <signal.h>
