@@ -1,3 +1,17 @@
+/*
+ * ОПИСАНИЕ АЛГОРИТМА
+ *
+ * while (1) {
+ *     D(S, 1)
+ *     if (vacant_seats != 0) {
+ *         --vacant_seats
+ *         A(S, 1)
+ *         exit
+ *     }
+ *
+ *     A(S, 1)
+ */
+
 // ReSharper disable CppVariableCanBeMadeConstexpr
 #include <errno.h>
 #include <stdio.h>
