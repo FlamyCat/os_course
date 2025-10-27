@@ -3,4 +3,5 @@ project(os_course C)
 
 set(CMAKE_C_STANDARD 23)
 
-add_executable(boat boat.c)
+add_executable(boat boat.c
+        sem_ops.h)
