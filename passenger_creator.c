@@ -4,7 +4,6 @@
 #include <unistd.h>
 
 #include "io.h"
-#include "sem_ops.h"
 
 int main() {
     int boat_capacity;
@@ -24,7 +23,7 @@ int main() {
         }
 
         if (pid == 0) {
-            execle(program, program, (char*)nullptr);
+            execl(program, program, (char*)nullptr);
 
             perror("Не удалось запустить очередной процесс\n");
             exit(-1);
