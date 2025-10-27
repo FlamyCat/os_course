@@ -1,4 +1,5 @@
 // ReSharper disable CppVariableCanBeMadeConstexpr
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -9,7 +10,7 @@
 #include "sem_ops.h"
 
 int main() {
-    const char path[] = "/tmp";
+    const char path[] = "../boat.c";
 
     key_t key;
     if ((key = ftok(path, 0)) < 0) {
@@ -24,10 +25,17 @@ int main() {
     }
 
     int shm_id;
-    const size_t shm_size = sizeof(int);
-    if ((shm_id = shmget(key, shm_size, 0)) < 0) {
-        printf("Не удалось найти блок разделяемой памяти\n");
-        exit(-1);
+    size_t shm_size = sizeof(int);
+    if ((shm_id = shmget(key, shm_size, 0666 | IPC_CREAT | IPC_EXCL)) < 0) {
+        if (errno != EEXIST) {
+            printf("Не удалось создать блок разделяемой памяти\n");
+            exit(-1);
+        }
+
+        if ((shm_id = shmget(key, shm_size, 0)) < 0) {
+            printf("Не удалось найти блок разделяемой памяти\n");
+            exit(-1);
+        }
     }
 
     int* buf;
@@ -43,9 +51,13 @@ int main() {
         apply_sem_op(sem_id, -1);
         if (buf[0] > 0) {
             printf("[ПАССАЖИР %d] Поднимаюсь на борт!\n", passenger_pid);
+            --buf[0];
+            apply_sem_op(sem_id, 1);
+
             break;
         }
 
         printf("[ПАССАЖИР %d] Все места заняты, жду\n", passenger_pid);
+        apply_sem_op(sem_id, 1);
     }
 }

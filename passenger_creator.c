@@ -1,7 +1,9 @@
 // ReSharper disable CppVariableCanBeMadeConstexpr
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <sys/wait.h>
 
 #include "io.h"
 
@@ -28,5 +30,14 @@ int main() {
             perror("Не удалось запустить очередной процесс\n");
             exit(-1);
         }
+    }
+
+    pid_t pid;
+    while ((pid = wait(nullptr)) > 0) {
+        printf("Пассажир %d отправился в путешествие\n", pid);
+    }
+
+    if (errno != ECHILD) {
+        perror("Ошибка при ожидании пассажира\n");
     }
 }

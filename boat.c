@@ -13,7 +13,7 @@ int main(void) {
     read_boat_capacity(&boat_capacity);
     read_number_of_trips(&number_of_trips);
 
-    const char path[] = "/tmp";
+    const char path[] = "../boat.c";
 
     key_t key;
     if ((key = ftok(path, 0)) < 0) {
@@ -56,6 +56,8 @@ int main(void) {
 
     apply_sem_op(sem_id, 1);
 
+    printf("[КАТЕР] Катер на пристани и готов отправиться в путешествие\n");
+
     while (true) {
         apply_sem_op(sem_id, -1);
 
@@ -63,11 +65,17 @@ int main(void) {
             printf("[КАТЕР] Все места заняты, отправляюсь в путь\n");
             buf[0] = boat_capacity;
             --number_of_trips;
+            apply_sem_op(sem_id, 1);
 
             if (number_of_trips == 0) {
                 printf("[КАТЕР] Путешествия закончились\n");
                 if (semctl(sem_id, 0, IPC_RMID) < 0) {
                     printf("Не удалось удалить семафор\n");
+                    exit(-1);
+                }
+
+                if (shmctl(shm_id, IPC_RMID, nullptr) < 0) {
+                    printf("Не удалось удалить блок разделяемой памяти\n");
                     exit(-1);
                 }
 
