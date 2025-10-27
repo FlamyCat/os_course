@@ -39,8 +39,8 @@ int main() {
     }
 
     int shm_id;
-    size_t shm_size = sizeof(int);
-    if ((shm_id = shmget(key, shm_size, 0666 | IPC_CREAT | IPC_EXCL)) < 0) {
+    const size_t shm_size = sizeof(int);
+    if ((shm_id = shmget(key, shm_size, 0666 | IPC_CREAT)) < 0) {
         if (errno != EEXIST) {
             printf("Не удалось создать блок разделяемой памяти\n");
             exit(-1);
