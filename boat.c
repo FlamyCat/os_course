@@ -6,26 +6,11 @@
 #include <sys/sem.h>
 #include <sys/shm.h>
 #include "sem_ops.h"
-
-void read_capacity(int* boat_capacity) {
-    printf("Введите количество мест в катере: ");
-    if (scanf("%d", boat_capacity) < 1) {
-        printf("Не удалось прочитать количество мест в катере\n");
-        exit(-1);
-    }
-}
-
-void read_number_of_trips(int* number_of_trips) {
-    printf("Введите количество путешествий: ");
-    if (scanf("%d", number_of_trips) < 1) {
-        printf("Не удалось прочитать количество поездок\n");
-        exit(-1);
-    }
-}
+#include "io.h"
 
 int main(void) {
     int boat_capacity, number_of_trips;
-    read_capacity(&boat_capacity);
+    read_boat_capacity(&boat_capacity);
     read_number_of_trips(&number_of_trips);
 
     const char path[] = "/tmp";
