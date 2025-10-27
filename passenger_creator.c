@@ -26,7 +26,7 @@ int main() {
         if (pid == 0) {
             execle(program, program, (char*)nullptr);
 
-            printf("Не удалось запустить очередной процесс\n");
+            perror("Не удалось запустить очередной процесс\n");
             exit(-1);
         }
     }
