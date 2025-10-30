@@ -13,7 +13,7 @@ int main(void) {
     read_boat_capacity(&boat_capacity);
     read_number_of_trips(&number_of_trips);
 
-    const char path[] = "/tmp";
+    const char path[] = "../boat.c";
 
     key_t key;
     if ((key = ftok(path, 0)) < 0) {
