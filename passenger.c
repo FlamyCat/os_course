@@ -13,13 +13,13 @@ int main() {
 
     key_t key;
     if ((key = ftok(path, 0)) < 0) {
-        printf("Не удалось получить ключ\n");
+        perror("Не удалось получить ключ");
         exit(-1);
     }
 
     int message_queue_id;
     if ((message_queue_id = msgget(key, 0666 | IPC_CREAT)) < 0) {
-        printf("Не удалось получить очередь сообщений\n");
+        perror("Не удалось получить очередь сообщений");
         exit(-1);
     }
 
@@ -33,7 +33,7 @@ int main() {
 
     const size_t len = sizeof(message_buffer.body);
     if (msgsnd(message_queue_id, (struct msgbuf*)&message_buffer, len, 0) < 0) {
-        printf("Не удалось отправить сообщение в очередь\n");
+        perror("Не удалось отправить сообщение в очередь");
         msgctl(message_queue_id, IPC_RMID, nullptr);
         exit(-1);
     }
