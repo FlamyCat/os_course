@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <sys/msg.h>
 #include <sys/wait.h>
 
 #include "io.h"
@@ -40,4 +41,24 @@ int main() {
     if (errno != ECHILD) {
         perror("Ошибка при ожидании пассажира\n");
     }
+
+    const char path[] = "../boat.c";
+
+    key_t key;
+    if ((key = ftok(path, 0)) < 0) {
+        perror("Не удалось получить ключ");
+        exit(-1);
+    }
+
+    int message_queue_id;
+    if ((message_queue_id = msgget(key, 0666 | IPC_CREAT)) < 0) {
+        perror("Не удалось получить очередь сообщений");
+        exit(-1);
+    }
+
+    if (msgctl(message_queue_id, IPC_RMID, nullptr) < 0) {
+        perror("Не удалось удалить очередь");
+    }
+
+    return 0;
 }
