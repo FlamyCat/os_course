@@ -26,7 +26,7 @@ int main() {
     struct message_buffer message_buffer;
 
     const pid_t passenger_id = getpid();
-    message_buffer.message_type = 0;
+    message_buffer.message_type = 1;
     message_buffer.body.passenger_id = passenger_id;
 
     printf("[ПАССАЖИР %d] Прибыл на пристань, жду возможности подняться на борт\n", passenger_id);
