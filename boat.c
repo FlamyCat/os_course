@@ -8,6 +8,10 @@
 #include "sem_ops.h"
 #include "io.h"
 
+void log_msg(const char* message) {
+    printf("[КАТЕР] %s\n", message);
+}
+
 int main(void) {
     int boat_capacity, number_of_trips;
     read_boat_capacity(&boat_capacity);
