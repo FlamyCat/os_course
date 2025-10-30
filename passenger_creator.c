@@ -4,7 +4,6 @@
 #include <unistd.h>
 
 #include "io.h"
-#include "sem_ops.h"
 
 int main() {
     int boat_capacity;
