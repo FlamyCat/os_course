@@ -54,5 +54,9 @@ int main(void) {
 
     log_msg("Все путешествия завершены");
 
+    if (msgctl(message_queue_id, IPC_RMID, nullptr) < 0) {
+        perror("Не удалось удалить очередь");
+    }
+
     return 0;
 }
