@@ -44,7 +44,17 @@ int main(void) {
                 exit(-1);
             }
 
-            printf("[КАТЕР] Пассажир %d принят на борт\n", message_buffer.body.passenger_id);
+            const pid_t passenger_id = message_buffer.body.passenger_id;
+            printf("[КАТЕР] Пассажир %d принят на борт\n", passenger_id);
+
+            const size_t len = sizeof(message_buffer.body);
+            message_buffer.message_type = passenger_id;
+            if (msgsnd(message_queue_id, (struct msgbuf*)&message_buffer, len, 0) < 0) {
+                printf("Не удалось отправить сообщение в очередь\n");
+                msgctl(message_queue_id, IPC_RMID, nullptr);
+                exit(-1);
+            }
+
             --current_boat_capacity;
         }
 

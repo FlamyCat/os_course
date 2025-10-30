@@ -37,4 +37,12 @@ int main() {
         msgctl(message_queue_id, IPC_RMID, nullptr);
         exit(-1);
     }
+
+    const int max_msg_len = sizeof(message_buffer.body);
+    if (msgrcv(message_queue_id, (struct msgbuf*)&message_buffer, max_msg_len, passenger_id, 0) < 0) {
+        printf("Не удалось получить сообщение из очереди\n");
+        exit(-1);
+    }
+
+    printf("[ПАССАЖИР %d] Поднялся на борт\n", passenger_id);
 }
