@@ -40,7 +40,7 @@ int main() {
 
     const int max_msg_len = sizeof(message_buffer.body);
     if (msgrcv(message_queue_id, (struct msgbuf*)&message_buffer, max_msg_len, passenger_id, 0) < 0) {
-        printf("Не удалось получить сообщение из очереди\n");
+        perror("Не удалось получить сообщение из очереди\n");
         exit(-1);
     }
 

@@ -39,7 +39,7 @@ int main(void) {
 
         while (current_boat_capacity > 0) {
             const int max_msg_len = sizeof(message_buffer.body);
-            if (msgrcv(message_queue_id, (struct msgbuf*)&message_buffer, max_msg_len, 0, 0) < 0) {
+            if (msgrcv(message_queue_id, (struct msgbuf*)&message_buffer, max_msg_len, 1, 0) < 0) {
                 perror("Не удалось получить сообщение из очереди");
                 exit(-1);
             }
@@ -50,7 +50,7 @@ int main(void) {
             const size_t len = sizeof(message_buffer.body);
             message_buffer.message_type = passenger_id;
             if (msgsnd(message_queue_id, (struct msgbuf*)&message_buffer, len, 0) < 0) {
-                printf("Не удалось отправить сообщение в очередь\n");
+                perror("Не удалось отправить сообщение в очередь");
                 msgctl(message_queue_id, IPC_RMID, nullptr);
                 exit(-1);
             }
