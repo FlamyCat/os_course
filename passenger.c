@@ -9,7 +9,7 @@
 #include "sem_ops.h"
 
 int main() {
-    const char path[] = "/tmp";
+    const char path[] = "../boat.c";
 
     key_t key;
     if ((key = ftok(path, 0)) < 0) {
