@@ -20,13 +20,13 @@ int main(void) {
 
     key_t key;
     if ((key = ftok(path, 0)) < 0) {
-        printf("Не удалось получить ключ\n");
+        perror("Не удалось получить ключ\n");
         exit(-1);
     }
 
     int message_queue_id;
     if ((message_queue_id = msgget(key, 0666 | IPC_CREAT)) < 0) {
-        printf("Не удалось получить очередь сообщений\n");
+        perror("Не удалось получить очередь сообщений\n");
         exit(-1);
     }
 
@@ -40,8 +40,7 @@ int main(void) {
         while (current_boat_capacity > 0) {
             const int max_msg_len = sizeof(message_buffer.body);
             if (msgrcv(message_queue_id, (struct msgbuf*)&message_buffer, max_msg_len, 0, 0) < 0) {
-                // printf("Не удалось получить сообщение из очереди\n");
-                log_msg("Не удалось получить сообщение из очереди");
+                perror("Не удалось получить сообщение из очереди");
                 exit(-1);
             }
 
