@@ -7,28 +7,21 @@
 
 int a = 0;
 
-int flag[2] = {0, 0};
-int turn = 0;
+pthread_mutex_t m = PTHREAD_MUTEX_INITIALIZER;
 
-void enter_critical_section(const int process_id) {
-    const int other = 1 - process_id;
-
-    flag[process_id] = 1;
-
-    turn = other;
-
-    while (flag[other] && turn == other) {}
+void enter_critical_section(void) {
+    pthread_mutex_lock(&m);
 }
 
-void leave_critical_section(const int process_id) {
-    flag[process_id] = 0;
+void leave_critical_section(void) {
+    pthread_mutex_unlock(&m);
 }
 
 void* add_one(void* arg) {
     for (int i = 0; i < 1000000; i++) {
-        enter_critical_section(CHILD_THREAD);
+        enter_critical_section();
         a += 1;
-        leave_critical_section(CHILD_THREAD);
+        leave_critical_section();
     }
     return NULL;
 }
@@ -43,9 +36,9 @@ int main(void) {
     }
 
     for (int i = 0; i < 1000000; i++) {
-        enter_critical_section(MAIN_THREAD);
+        enter_critical_section();
         ++a;
-        leave_critical_section(MAIN_THREAD);
+        leave_critical_section();
     }
 
     if (pthread_join(tid, NULL) != 0) { // NOLINT(*-use-nullptr)
@@ -54,6 +47,10 @@ int main(void) {
     }
 
     printf("%d\n", a);
+
+    if (pthread_mutex_destroy(&m)) {
+        perror("Failed to destroy mutex");
+    }
 
     return 0;
 }
