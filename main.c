@@ -7,8 +7,8 @@
 
 int a = 0;
 
-int flag[2] = {0, 0};
-int turn = 0;
+_Atomic int flag[2] = {0, 0};
+_Atomic int turn = 0;
 
 void enter_critical_section(const int process_id) {
     const int other = 1 - process_id;
