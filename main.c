@@ -10,11 +10,17 @@ int a = 0;
 pthread_mutex_t m = PTHREAD_MUTEX_INITIALIZER;
 
 void enter_critical_section(void) {
-    pthread_mutex_lock(&m);
+    if (pthread_mutex_lock(&m)) {
+        perror("Failed to lock mutex");
+        exit(1);
+    }
 }
 
 void leave_critical_section(void) {
-    pthread_mutex_unlock(&m);
+    if (pthread_mutex_unlock(&m)) {
+        perror("Failed to unlock mutex");
+        exit(1);
+    }
 }
 
 void* add_one(void* arg) {
@@ -50,6 +56,7 @@ int main(void) {
 
     if (pthread_mutex_destroy(&m)) {
         perror("Failed to destroy mutex");
+        exit(1);
     }
 
     return 0;
