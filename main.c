@@ -55,7 +55,7 @@ int main(void) {
 
     pthread_t passenger_threads[total_number_of_passengers];
     int thread_ids[total_number_of_passengers];
-    for (auto i = 0; i < total_number_of_passengers; ++i) {
+    for (int i = 0; i < total_number_of_passengers; ++i) {
         thread_ids[i] = i;
         pthread_create(&passenger_threads[i], nullptr, passenger, &thread_ids[i]);
     }
@@ -71,7 +71,7 @@ int main(void) {
 
         current_number_of_passengers = 0;
 
-        for (auto i = 0; i < boat_capacity; ++i) {
+        for (int i = 0; i < boat_capacity; ++i) {
             pthread_cond_signal(&cond);
         }
 
@@ -80,7 +80,7 @@ int main(void) {
         --number_of_trips;
     }
 
-    for (auto i = 0; i < total_number_of_passengers; ++i) {
+    for (int i = 0; i < total_number_of_passengers; ++i) {
         if (pthread_join(passenger_threads[i], nullptr)) {
             printf("Не удалось дождаться пассажира %d", i);
         }
