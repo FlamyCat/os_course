@@ -43,7 +43,7 @@ void* passenger(void* args) {
 
     pthread_mutex_unlock(&mutex);
 
-    return nullptr;
+    return NULL;
 }
 
 int main(void) {
@@ -57,7 +57,7 @@ int main(void) {
     int thread_ids[total_number_of_passengers];
     for (int i = 0; i < total_number_of_passengers; ++i) {
         thread_ids[i] = i;
-        pthread_create(&passenger_threads[i], nullptr, passenger, &thread_ids[i]);
+        pthread_create(&passenger_threads[i], NULL, passenger, &thread_ids[i]);
     }
 
     while (number_of_trips > 0) {
@@ -81,7 +81,7 @@ int main(void) {
     }
 
     for (int i = 0; i < total_number_of_passengers; ++i) {
-        if (pthread_join(passenger_threads[i], nullptr)) {
+        if (pthread_join(passenger_threads[i], NULL)) {
             printf("Не удалось дождаться пассажира %d", i);
         }
     }
