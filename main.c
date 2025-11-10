@@ -34,6 +34,7 @@ void* passenger(void* args) {
         printf("[ПАССАЖИР %d] Жду возможности взойти на катер\n", passenger_id);
 
         pthread_cond_wait(&cond, &mutex);
+        pthread_cond_signal(&cond);
     }
 
     ++current_number_of_passengers;
