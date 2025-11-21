@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <unistd.h>
 
 unsigned long recursion_limit = 0;
 
@@ -28,6 +29,17 @@ bool test_file(const char* path) {
     }
 
     return true;
+}
+
+void create_next_symlink() {
+    char name[64] = {0}; // NOLINT(*-magic-numbers)
+
+    sprintf(name, "%lu", ++recursion_limit);
+
+    if (symlink("a", name)) {
+        perror("Не удалось создать ссылку\n");
+        exit(-1);
+    }
 }
 
 int main(void) {
