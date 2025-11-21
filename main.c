@@ -43,6 +43,7 @@ void create_next_symlink() {
 }
 
 int main(void) {
+    create_and_enter_symlinks_dir();
     create_init_file();
 
     while (true) {
