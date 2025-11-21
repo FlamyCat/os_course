@@ -13,6 +13,21 @@ void create_init_file() {
         exit(-1);
     }
 }
+
+bool test_file(const char* path) {
+    FILE* file = fopen(path, "r");
+    if (file == NULL) {
+        return false;
+    }
+
+    if (fclose(file)) {
+        perror("Не удалось закрыть файл\n");
+        exit(-1);
+    }
+
+    return true;
+}
+
 int main(void) {
     return 0;
 }
