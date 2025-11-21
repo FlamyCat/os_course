@@ -43,5 +43,19 @@ void create_next_symlink() {
 }
 
 int main(void) {
+    create_init_file();
+
+    while (true) {
+        create_next_symlink();
+        char name[64] = {0}; // NOLINT(*-magic-numbers)
+
+        sprintf(name, "%lu", recursion_limit);
+
+        if (!test_file(name)) {
+            printf("Предел рекурсии: %lu\n", recursion_limit);
+            break;
+        }
+    }
+
     return 0;
 }
