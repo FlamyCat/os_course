@@ -1,11 +1,27 @@
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <sys/stat.h>
 
 unsigned long recursion_limit = 0;
 
+void create_and_enter_symlinks_dir() {
+    if (mkdir("symlinks1", 0755) == -1) { // NOLINT(*-magic-numbers)
+        if (errno != EEXIST) {
+            perror("Не удалось создать директорию symlinks\n");
+            exit(-1);
+        }
+    }
+
+    if (chdir("symlinks") == -1) {
+        perror("Не удалось перейти в директорию symlinks\n");
+        exit(-1);
+    }
+}
+
 void create_init_file() {
-    FILE* file = fopen("a", "r");
+    FILE* file = fopen("a", "w");
     if (file == NULL) {
         perror("Не удалось открыть файл\n");
         exit(-1);
@@ -32,11 +48,13 @@ bool test_file(const char* path) {
 }
 
 void create_next_symlink() {
+    char prev_name[64] = {0}; // NOLINT(*-magic-numbers)
     char name[64] = {0}; // NOLINT(*-magic-numbers)
 
-    sprintf(name, "%lu", ++recursion_limit);
+    sprintf(prev_name, "%lu", recursion_limit++);
+    sprintf(name, "%lu", recursion_limit);
 
-    if (symlink("a", name)) {
+    if (symlink(prev_name, name)) {
         perror("Не удалось создать ссылку\n");
         exit(-1);
     }
