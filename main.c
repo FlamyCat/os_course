@@ -54,7 +54,7 @@ void create_next_symlink() {
     sprintf(prev_name, "%d", recursion_limit++);
     sprintf(name, "%d", recursion_limit);
 
-    if (recursion_limit) {
+    if (recursion_limit - 1) {
         if (symlink(prev_name, name)) {
             perror("Не удалось создать ссылку\n");
             exit(-1);
@@ -78,7 +78,7 @@ int main(void) {
         sprintf(name, "%d", recursion_limit);
 
         if (!test_file(name)) {
-            printf("Предел рекурсии: %d\n", recursion_limit);
+            printf("Предел рекурсии: %d\n", recursion_limit - 1);
             break;
         }
     }
