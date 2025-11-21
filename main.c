@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+unsigned long recursion_limit = 0;
+
 void create_init_file() {
     FILE* file = fopen("a", "r");
     if (file == NULL) {
