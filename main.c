@@ -3,14 +3,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+bool show_all = false;
+bool long_format = false;
+
 void print_help(void) {
     printf("Использование: ls [-a] [-l] [файл/директория]\n");
 }
 
 int main(const int argc, char* argv[]) {
     int opt;
-    bool show_all = false;
-    bool long_format = false;
 
     while ((opt = getopt(argc, argv, "al")) != -1) {
         switch (opt) {
