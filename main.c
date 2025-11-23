@@ -5,6 +5,7 @@
 
 bool show_all = false;
 bool long_format = false;
+const char* dir_path = ".";
 
 void print_help(void) {
     printf("Использование: ls [-a] [-l] [файл/директория]\n");
@@ -33,7 +34,6 @@ int main(const int argc, char* argv[]) {
         }
     }
 
-    const char* dir_path = ".";
     if (optind < argc) {
         dir_path = argv[optind];
     }
