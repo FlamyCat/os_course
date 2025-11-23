@@ -1,11 +1,71 @@
 // ReSharper disable CppUseAuto
+// ReSharper disable CppVariableCanBeMadeConstexpr
 #include <unistd.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <dirent.h>
+#include <sys/stat.h>
 
 bool show_all = false;
 bool long_format = false;
 const char* dir_path = ".";
+
+void list_short() {
+    DIR* dir = opendir(dir_path);
+    if (dir == nullptr) {
+        perror("opendir");
+        exit(EXIT_FAILURE);
+    }
+
+    struct dirent* entry;
+    while ((entry = readdir(dir)) != nullptr) {
+        if (entry->d_name[0] == '.' && !show_all) {
+            continue;
+        }
+        printf("%s", entry->d_name);
+
+        switch (entry->d_type) {
+        case DT_DIR:
+            printf("/");
+            break;
+        case DT_LNK:
+            printf("@");
+            break;
+        case DT_FIFO:
+            printf("|");
+            break;
+        case DT_SOCK:
+            printf("=");
+            break;
+        case DT_BLK:
+            printf(";");
+            break;
+        case DT_CHR:
+            printf(",");
+            break;
+        case DT_REG: {
+            // Проверка, является ли файл исполняемым
+            struct stat stat_buf;
+            const int sufficient_size = 4096;
+            char full_path[sufficient_size];
+            snprintf(full_path, sizeof(full_path), "%s/%s", dir_path, entry->d_name);
+            if (stat(full_path, &stat_buf) == 0) {
+                if (stat_buf.st_mode & (S_IXUSR | S_IXGRP | S_IXOTH)) {
+                    printf("*");
+                }
+            }
+            break;
+        }
+        default:
+            break;
+        }
+        printf(" ");
+    }
+
+    closedir(dir);
+
+    printf("\n");
+}
 
 void print_help(void) {
     printf("Использование: ls [-a] [-l] [файл/директория]\n");
@@ -37,6 +97,8 @@ int main(const int argc, char* argv[]) {
     if (optind < argc) {
         dir_path = argv[optind];
     }
+
+    list_short();
 
     return 0;
 }
