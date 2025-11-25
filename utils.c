@@ -6,7 +6,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
+#include <sys/stat.h>
 #include <sys/sysmacros.h>
 
 char get_file_suffix(const mode_t mode) {
@@ -125,4 +127,105 @@ format_widths calculate_format_widths(const list_long_context* ctx) {
     }
 
     return widths;
+}
+
+static char get_file_type(const mode_t mode) {
+    switch (mode & S_IFMT) {
+        case S_IFREG: return '-';  // обычный файл
+        case S_IFDIR: return 'd';  // директория
+        case S_IFLNK: return 'l';  // символическая ссылка
+        case S_IFIFO: return 'p';  // FIFO/pipe
+        case S_IFSOCK: return 's'; // сокет
+        case S_IFCHR: return 'c';  // символьное устройство
+        case S_IFBLK: return 'b';  // блочное устройство
+        default: return '?';       // неизвестный тип
+    }
+}
+
+void set_permissions_flags(const mode_t mode, char permissions[], const size_t offset) {
+    permissions[offset] = mode & S_IRUSR ? 'r' : '-';
+    permissions[offset + 1] = mode & S_IWUSR ? 'w' : '-';
+    if (mode & S_ISUID) {
+        permissions[offset + 2] = mode & S_IXUSR ? 's' : 'S';
+    } else {
+        permissions[offset + 2] = mode & S_IXUSR ? 'x' : '-';
+    }
+}
+
+void print_permissions(const mode_t mode) {
+    char permissions[11];
+
+    permissions[0] = get_file_type(mode);
+
+    // Владелец
+    set_permissions_flags(mode, permissions, 1);
+
+    // Группа
+    set_permissions_flags(mode, permissions, 4);
+
+    // Остальные
+    set_permissions_flags(mode, permissions, 7);
+
+    permissions[10] = '\0';
+    printf("%s", permissions);
+}
+
+// Вывод одной строки таблицы
+static void print_long_line(const file_info* entry, const format_widths* widths) {
+    const struct stat* entry_status = &entry->status;
+
+    const struct passwd* owner_info = getpwuid(entry_status->st_uid);
+    const struct group* group_info = getgrgid(entry_status->st_gid);
+
+    const char* owner_name = owner_info != nullptr ? owner_info->pw_name : "unknown";
+    const char* group_name = group_info != nullptr ? group_info->gr_name : "unknown";
+
+    print_permissions(entry_status->st_mode);
+
+    // Жесткие ссылки
+    printf(" %*lu", (int)widths->nlink_length, (unsigned long)entry_status->st_nlink);
+
+    // Владелец и группа
+    printf(" %-*s", (int)widths->owner_length, owner_name);
+    printf(" %-*s", (int)widths->group_length, group_name);
+
+    // Размер или устройство
+    if (S_ISBLK(entry_status->st_mode) || S_ISCHR(entry_status->st_mode)) {
+        // Для устройств выводим major, minor
+        printf(
+            " %*lu, %*lu",
+            (int)widths->major_length,
+            (unsigned long)major(entry_status->st_rdev),
+            (int)widths->minor_length,
+            (unsigned long)minor(entry_status->st_rdev)
+        );
+    } else {
+        // Для обычных файлов — размер
+        printf(" %*lu", (int)widths->size_length, (unsigned long)entry_status->st_size);
+    }
+
+    // Время модификации
+    char time_buf[64];
+    const struct tm* tm_info = localtime(&entry_status->st_mtime);
+    strftime(time_buf, sizeof(time_buf), "%b %e %H:%M", tm_info);
+    printf(" %s", time_buf);
+
+    // Имя файла и суффикс
+    printf(" %s", entry->name);
+    if (entry->suffix != '\0') {
+        printf("%c", entry->suffix);
+    }
+    printf("\n");
+}
+
+void print_long_format(const list_long_context* ctx) {
+    if (ctx == nullptr || ctx->entries == nullptr || ctx->entry_count == 0) {
+        return;
+    }
+
+    const format_widths widths = calculate_format_widths(ctx);
+
+    for (size_t i = 0; i < ctx->entry_count; i++) {
+        print_long_line(&ctx->entries[i], &widths);
+    }
 }

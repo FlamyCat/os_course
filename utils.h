@@ -8,4 +8,7 @@ void collect_files(list_long_context* ctx, bool show_all);
 // Инициализирует и вычисляет все необходимые ширины
 format_widths calculate_format_widths(const list_long_context* ctx);
 
+// Основная функция для вывода в длинном формате
+void print_long_format(const list_long_context* ctx);
+
 #endif //OS_COURSE_UTILS_H
