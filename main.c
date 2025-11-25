@@ -6,6 +6,9 @@
 #include <dirent.h>
 #include <sys/stat.h>
 
+#include "structs.h"
+#include "utils.h"
+
 bool show_all = false;
 bool long_format = false;
 const char* dir_path = ".";
@@ -67,6 +70,16 @@ void list_short() {
     printf("\n");
 }
 
+void list_long() {
+    list_long_context ctx = init_context(dir_path);
+
+    collect_files(&ctx, show_all);
+
+    print_long_format(&ctx);
+
+    destroy_context(&ctx);
+}
+
 void print_help(void) {
     printf("Использование: ls [-a] [-l] [файл/директория]\n");
 }
@@ -98,7 +111,11 @@ int main(const int argc, char* argv[]) {
         dir_path = argv[optind];
     }
 
-    list_short();
+    if (long_format) {
+        list_long();
+    } else {
+        list_short();
+    }
 
     return 0;
 }
