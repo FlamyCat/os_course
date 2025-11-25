@@ -238,3 +238,17 @@ void print_long_format(const list_long_context* ctx) {
         print_long_line(&ctx->entries[i], &widths);
     }
 }
+
+void print_total_blocks(const list_long_context* ctx) {
+    if (ctx == nullptr || ctx->entries == nullptr || ctx->entry_count == 0) {
+        return;
+    }
+
+    blkcnt_t total_blocks = 0;
+
+    for (size_t i = 0; i < ctx->entry_count; i++) {
+        total_blocks += ctx->entries[i].status.st_blocks;
+    }
+
+    printf("total %lu\n", (unsigned long)(total_blocks / 2));
+}

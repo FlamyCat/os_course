@@ -75,6 +75,7 @@ void list_long() {
 
     collect_files(&ctx, show_all);
 
+    print_total_blocks(&ctx);
     print_long_format(&ctx);
 
     destroy_context(&ctx);
