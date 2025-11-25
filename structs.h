@@ -1,6 +1,7 @@
 #ifndef OS_COURSE_STRUCTS_H
 #define OS_COURSE_STRUCTS_H
 #include <stddef.h>
+
 #include <sys/stat.h>
 
 // Информация о файле
