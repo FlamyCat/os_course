@@ -1,0 +1,11 @@
+#ifndef OS_COURSE_UTILS_H
+#define OS_COURSE_UTILS_H
+#include "structs.h"
+
+char get_file_suffix(mode_t mode);
+void collect_files(list_long_context* ctx, bool show_all);
+
+// Инициализирует и вычисляет все необходимые ширины
+format_widths calculate_format_widths(const list_long_context* ctx);
+
+#endif //OS_COURSE_UTILS_H

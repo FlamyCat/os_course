@@ -33,4 +33,15 @@ list_long_context init_context(const char* dir_path);
 void destroy_context(list_long_context* ctx);
 void push_entry(list_long_context* ctx, const file_info* entry);
 
+typedef struct {
+    size_t nlink_length;
+    size_t owner_length;
+    size_t group_length;
+    size_t size_length;
+    size_t major_length;
+    size_t minor_length;
+    bool has_block_special; // Есть ли блочные устройства
+    bool has_char_special;  // Есть ли символьные устройства
+} format_widths;
+
 #endif //OS_COURSE_STRUCTS_H

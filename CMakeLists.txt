@@ -5,4 +5,6 @@ set(CMAKE_C_STANDARD 23)
 
 add_executable(os_course main.c
         structs.h
-        structs.c)
+        structs.c
+        utils.c
+        utils.h)
