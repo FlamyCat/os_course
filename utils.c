@@ -142,29 +142,38 @@ static char get_file_type(const mode_t mode) {
     }
 }
 
-void set_permissions_flags(const mode_t mode, char permissions[], const size_t offset) {
-    permissions[offset] = mode & S_IRUSR ? 'r' : '-';
-    permissions[offset + 1] = mode & S_IWUSR ? 'w' : '-';
-    if (mode & S_ISUID) {
-        permissions[offset + 2] = mode & S_IXUSR ? 's' : 'S';
-    } else {
-        permissions[offset + 2] = mode & S_IXUSR ? 'x' : '-';
-    }
-}
-
 void print_permissions(const mode_t mode) {
     char permissions[11];
 
+    // Первый символ — тип файла
     permissions[0] = get_file_type(mode);
 
     // Владелец
-    set_permissions_flags(mode, permissions, 1);
+    permissions[1] = mode & S_IRUSR ? 'r' : '-';
+    permissions[2] = mode & S_IWUSR ? 'w' : '-';
+    if (mode & S_ISUID) {
+        permissions[3] = mode & S_IXUSR ? 's' : 'S';
+    } else {
+        permissions[3] = mode & S_IXUSR ? 'x' : '-';
+    }
 
     // Группа
-    set_permissions_flags(mode, permissions, 4);
+    permissions[4] = mode & S_IRGRP ? 'r' : '-';
+    permissions[5] = mode & S_IWGRP ? 'w' : '-';
+    if (mode & S_ISGID) {
+        permissions[6] = mode & S_IXGRP ? 's' : 'S';
+    } else {
+        permissions[6] = mode & S_IXGRP ? 'x' : '-';
+    }
 
     // Остальные
-    set_permissions_flags(mode, permissions, 7);
+    permissions[7] = mode & S_IROTH ? 'r' : '-';
+    permissions[8] = mode & S_IWOTH ? 'w' : '-';
+    if (mode & S_ISVTX) {
+        permissions[9] = mode & S_IXOTH ? 't' : 'T';
+    } else {
+        permissions[9] = mode & S_IXOTH ? 'x' : '-';
+    }
 
     permissions[10] = '\0';
     printf("%s", permissions);
