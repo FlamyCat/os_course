@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <unistd.h>
 
 #include <sys/stat.h>
 #include <sys/sysmacros.h>
@@ -180,7 +181,7 @@ void print_permissions(const mode_t mode) {
 }
 
 // Вывод одной строки таблицы
-static void print_long_line(const file_info* entry, const format_widths* widths) {
+static void print_long_line(const file_info* entry, const format_widths* widths, const char* dir_path) {
     const struct stat* entry_status = &entry->status;
 
     const struct passwd* owner_info = getpwuid(entry_status->st_uid);
@@ -221,13 +222,30 @@ static void print_long_line(const file_info* entry, const format_widths* widths)
 
     // Имя файла и суффикс
     printf(" %s", entry->name);
-    if (entry->suffix != '\0') {
+
+    if (S_ISLNK(entry_status->st_mode)) {
+        char link_target[PATH_MAX];
+        char full_path[PATH_MAX];
+
+        if (dir_path) {
+            snprintf(full_path, sizeof(full_path), "%s/%s", dir_path, entry->name);
+        } else {
+            snprintf(full_path, sizeof(full_path), "%s", entry->name);
+        }
+
+        const ssize_t len = readlink(full_path, link_target, sizeof(link_target) - 1);
+        if (len != -1) {
+            link_target[len] = '\0';
+            printf(" -> %s", link_target);
+        }
+    } else if (entry->suffix != '\0') {
         printf("%c", entry->suffix);
     }
+
     printf("\n");
 }
 
-void print_long_format(const list_long_context* ctx) {
+void print_long_format(const list_long_context* ctx, const char* dir_path) {
     if (ctx == nullptr || ctx->entries == nullptr || ctx->entry_count == 0) {
         return;
     }
@@ -235,7 +253,7 @@ void print_long_format(const list_long_context* ctx) {
     const format_widths widths = calculate_format_widths(ctx);
 
     for (size_t i = 0; i < ctx->entry_count; i++) {
-        print_long_line(&ctx->entries[i], &widths);
+        print_long_line(&ctx->entries[i], &widths, dir_path);
     }
 }
 
