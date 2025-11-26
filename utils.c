@@ -239,6 +239,7 @@ void print_long_line(const file_info* entry, const format_widths* widths, const 
     if (S_ISLNK(entry_status->st_mode)) {
         char link_target[PATH_MAX];
         char full_path[PATH_MAX];
+        char target_path[PATH_MAX];
 
         if (dir_path) {
             snprintf(full_path, sizeof(full_path), "%s/%s", dir_path, entry->name);
@@ -250,6 +251,23 @@ void print_long_line(const file_info* entry, const format_widths* widths, const 
         if (len != -1) {
             link_target[len] = '\0';
             printf(" -> %s", link_target);
+
+            if (link_target[0] == '/') {
+                snprintf(target_path, sizeof(target_path), "%s", link_target);
+            } else {
+                if (dir_path) {
+                    snprintf(target_path, sizeof(target_path), "%s/%s", dir_path, link_target);
+                } else {
+                    snprintf(target_path, sizeof(target_path), "%s", link_target);
+                }
+            }
+
+            // Суффикс для файла-цели
+            struct stat target_stat;
+            if (stat(target_path, &target_stat) == 0) {
+                const char suffix = get_file_suffix(target_stat.st_mode);
+                printf("%c", suffix);
+            }
         }
     } else if (entry->suffix != '\0') {
         printf("%c", entry->suffix);
