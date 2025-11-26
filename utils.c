@@ -180,6 +180,28 @@ void print_permissions(const mode_t mode) {
     printf("%s", permissions);
 }
 
+void process_link(const char* dir_path, char link_target[4096], char target_path[4096], const ssize_t len) {
+    link_target[len] = '\0';
+    printf(" -> %s", link_target);
+
+    if (link_target[0] == '/') {
+        snprintf(target_path, sizeof(target_path), "%s", link_target);
+    } else {
+        if (dir_path) {
+            snprintf(target_path, sizeof(target_path), "%s/%s", dir_path, link_target);
+        } else {
+            snprintf(target_path, sizeof(target_path), "%s", link_target);
+        }
+    }
+
+    // Суффикс для файла-цели
+    struct stat target_stat;
+    if (stat(target_path, &target_stat) == 0) {
+        const char suffix = get_file_suffix(target_stat.st_mode);
+        printf("%c", suffix);
+    }
+}
+
 // Вывод одной строки таблицы
 void print_long_line(const file_info* entry, const format_widths* widths, const char* dir_path) {
     const struct stat* entry_status = &entry->status;
@@ -249,25 +271,7 @@ void print_long_line(const file_info* entry, const format_widths* widths, const 
 
         const ssize_t len = readlink(full_path, link_target, sizeof(link_target) - 1);
         if (len != -1) {
-            link_target[len] = '\0';
-            printf(" -> %s", link_target);
-
-            if (link_target[0] == '/') {
-                snprintf(target_path, sizeof(target_path), "%s", link_target);
-            } else {
-                if (dir_path) {
-                    snprintf(target_path, sizeof(target_path), "%s/%s", dir_path, link_target);
-                } else {
-                    snprintf(target_path, sizeof(target_path), "%s", link_target);
-                }
-            }
-
-            // Суффикс для файла-цели
-            struct stat target_stat;
-            if (stat(target_path, &target_stat) == 0) {
-                const char suffix = get_file_suffix(target_stat.st_mode);
-                printf("%c", suffix);
-            }
+            process_link(dir_path, link_target, target_path, len);
         }
     } else if (entry->suffix != '\0') {
         printf("%c", entry->suffix);
