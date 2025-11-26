@@ -199,6 +199,14 @@ void print_long_line(const file_info* entry, const format_widths* widths, const 
     printf(" %-*s", (int)widths->owner_length, owner_name);
     printf(" %-*s", (int)widths->group_length, group_name);
 
+    size_t total_size_width = widths->size_length;
+
+    // NOLINTNEXTLINE(*-implicit-bool-conversion)
+    if (widths->has_block_special || widths->has_char_special) {
+        const size_t device_width = widths->major_length + widths->minor_length + 2; // "major, minor"
+        total_size_width = MAX(total_size_width, device_width);
+    }
+
     // Размер или устройство
     if (S_ISBLK(entry_status->st_mode) || S_ISCHR(entry_status->st_mode)) {
         // Для устройств выводим major, minor
@@ -209,9 +217,14 @@ void print_long_line(const file_info* entry, const format_widths* widths, const 
             (int)widths->minor_length,
             (unsigned long)minor(entry_status->st_rdev)
         );
+
+        const size_t device_actual_width = widths->major_length + widths->minor_length + 2;
+        if (device_actual_width < total_size_width) {
+            printf("%*c", (int)(total_size_width - device_actual_width), ' ');
+        }
     } else {
         // Для обычных файлов — размер
-        printf(" %*lu", (int)widths->size_length, (unsigned long)entry_status->st_size);
+        printf(" %*lu", (int)total_size_width, (unsigned long)entry_status->st_size);
     }
 
     // Время модификации
@@ -220,7 +233,7 @@ void print_long_line(const file_info* entry, const format_widths* widths, const 
     strftime(time_buf, sizeof(time_buf), "%b %e %H:%M", tm_info);
     printf(" %s", time_buf);
 
-    // Имя файла и суффикс
+    // Имя файла и суффикс/цель ссылки
     printf(" %s", entry->name);
 
     if (S_ISLNK(entry_status->st_mode)) {
