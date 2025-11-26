@@ -60,7 +60,7 @@ void collect_files(list_long_context* ctx, const bool show_all) {
             exit(EXIT_FAILURE);
         }
 
-        if (stat(full_path, &info.status) != 0) {
+        if (lstat(full_path, &info.status) != 0) {
             perror("stat");
             closedir(dir);
             exit(EXIT_FAILURE);
