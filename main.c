@@ -75,6 +75,7 @@ void list_long() {
 
     collect_files(&ctx, show_all);
 
+    sort_file_info(&ctx);
     print_total_blocks(&ctx);
     print_long_format(&ctx, dir_path);
 
