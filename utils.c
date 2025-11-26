@@ -283,3 +283,18 @@ void print_total_blocks(const list_long_context* ctx) {
 
     printf("total %lu\n", (unsigned long)(total_blocks / 2));
 }
+
+int compare_file_info(const void* a, const void* b) { // NOLINT(*-easily-swappable-parameters)
+    const file_info* file_a = a;
+    const file_info* file_b = b;
+
+    return strcmp(file_a->name, file_b->name);
+}
+
+void sort_file_info(const list_long_context* ctx) {
+    if (ctx == nullptr || ctx->entries == nullptr || ctx->entry_count < 2) {
+        return;
+    }
+
+    qsort(ctx->entries, ctx->entry_count, sizeof(file_info), compare_file_info);
+}

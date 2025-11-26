@@ -16,4 +16,7 @@ void print_long_format(const list_long_context* ctx, const char* dir_path);
 // Строка "total N" перед таблицей при флаге -l
 void print_total_blocks(const list_long_context* ctx);
 
+// Функция для сортировки файлов по именам
+void sort_file_info(const list_long_context* ctx);
+
 #endif //OS_COURSE_UTILS_H
