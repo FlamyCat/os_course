@@ -24,7 +24,7 @@ char get_file_suffix(const mode_t mode) {
     if (S_ISSOCK(mode)) {
         return '=';
     }
-    if (S_ISBLK(mode) || S_ISCHR(mode)) {
+    if (S_ISBLK(mode)) {
         return '%';
     }
     if (S_ISREG(mode) && mode & (S_IXUSR | S_IXGRP | S_IXOTH)) {
