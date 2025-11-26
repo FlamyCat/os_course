@@ -75,7 +75,7 @@ void collect_files(list_long_context* ctx, const bool show_all) {
     closedir(dir);
 }
 
-static size_t count_digits(unsigned long num) {
+size_t count_digits(unsigned long num) {
     if (num == 0) {
         return 1;
     }
@@ -130,7 +130,7 @@ format_widths calculate_format_widths(const list_long_context* ctx) {
     return widths;
 }
 
-static char get_file_type(const mode_t mode) {
+char get_file_type(const mode_t mode) {
     switch (mode & S_IFMT) {
         case S_IFREG: return '-';  // обычный файл
         case S_IFDIR: return 'd';  // директория
@@ -181,7 +181,7 @@ void print_permissions(const mode_t mode) {
 }
 
 // Вывод одной строки таблицы
-static void print_long_line(const file_info* entry, const format_widths* widths, const char* dir_path) {
+void print_long_line(const file_info* entry, const format_widths* widths, const char* dir_path) {
     const struct stat* entry_status = &entry->status;
 
     const struct passwd* owner_info = getpwuid(entry_status->st_uid);
