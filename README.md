@@ -46,12 +46,14 @@ int main() {
 
 ## Сборка
 
-Чтобы собрать проект и поместить сборку в `cmake-build-debug`, выполните следующую команду:
+Чтобы собрать проект и поместить сборку в `cmake-build-release`, выполните следующую команду:
 ```shell
-cmake --build cmake-build-debug
+mkdir -p cmake-build-release
+cmake -S . -B cmake-build-release -DCMAKE_BUILD_TYPE=Release
+cmake --build ./cmake-build-release
 ```
 
-Исполняемый файл будет находиться по пути `cmake-build-debug/os_course`.
+Исполняемый файл будет находиться по пути `cmake-build-release/os_course`.
 
 ## Описание
 
