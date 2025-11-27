@@ -129,14 +129,22 @@ format_widths calculate_format_widths(const list_long_context* ctx) {
 
 char get_file_type(const mode_t mode) {
     switch (mode & S_IFMT) {
-        case S_IFREG: return '-';  // обычный файл
-        case S_IFDIR: return 'd';  // директория
-        case S_IFLNK: return 'l';  // символическая ссылка
-        case S_IFIFO: return 'p';  // FIFO/pipe
-        case S_IFSOCK: return 's'; // сокет
-        case S_IFCHR: return 'c';  // символьное устройство
-        case S_IFBLK: return 'b';  // блочное устройство
-        default: return '?';       // неизвестный тип
+        case S_IFREG:
+            return '-'; // обычный файл
+        case S_IFDIR:
+            return 'd'; // директория
+        case S_IFLNK:
+            return 'l'; // символическая ссылка
+        case S_IFIFO:
+            return 'p'; // FIFO/pipe
+        case S_IFSOCK:
+            return 's'; // сокет
+        case S_IFCHR:
+            return 'c'; // символьное устройство
+        case S_IFBLK:
+            return 'b'; // блочное устройство
+        default:
+            return '?'; // неизвестный тип
     }
 }
 
@@ -227,7 +235,19 @@ void print_long_line(const file_info* entry, const format_widths* widths, const 
     // Время модификации
     char time_buf[64];
     const struct tm* tm_info = localtime(&entry_status->st_mtime);
-    strftime(time_buf, sizeof(time_buf), "%b %e %H:%M", tm_info);
+    const time_t current_time = time(nullptr);
+
+    // ReSharper disable once CppVariableCanBeMadeConstexpr
+    // Примерное количество дней в половине года
+    const int days_in_year_half = 6 * 30 * 24 * 60 * 60;
+
+    // Если файл был модифицирован больше полугода назад, выводим год
+    if (current_time - entry_status->st_mtime > days_in_year_half) {
+        strftime(time_buf, sizeof(time_buf), "%b %e  %Y", tm_info);
+    } else {
+        // И время в противном случае
+        strftime(time_buf, sizeof(time_buf), "%b %e %H:%M", tm_info);
+    }
     printf(" %s", time_buf);
 
     // Имя файла и суффикс/цель ссылки
