@@ -263,7 +263,9 @@ void print_long_line(const file_info* entry, const format_widths* widths, const 
             struct stat target_stat;
             if (stat(target_path, &target_stat) == 0) {
                 const char suffix = get_file_suffix(target_stat.st_mode);
-                printf("%c", suffix);
+                if (suffix != '\0') {
+                    printf("%c", suffix);
+                }
             }
         }
     } else if (entry->suffix != '\0') {
