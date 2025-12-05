@@ -2,7 +2,6 @@
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <sys/types.h>
 #include <unistd.h>
 #include <wait.h>
 
@@ -20,7 +19,8 @@ void my_handler(int nsig) {
                 "Process %d killed by signal %d %s\n",
                 pid,
                 status & 0x7f,
-                (status & 0x80) ? "with core file" : "without core file");
+                (status & 0x80) ? "with core file" : "without core file"
+            );
         }
     }
 }
@@ -35,7 +35,9 @@ int main(void) {
         if ((pid = fork()) < 0) {
             printf("Can\'t fork child 1\n");
             exit(1);
-        } else if (pid == 0) {
+        }
+
+        if (pid == 0) {
             /* Child  */
             // for (j=1; j < 10000000; j++);
             exit(200 + i);
