@@ -7,20 +7,24 @@
 
 void my_handler(int nsig) {
     int status;
-    pid_t pid;
 
-    if ((pid = waitpid(-1, &status, 0)) < 0) {
-        printf("Some error on waitpid errno = %d\n", errno);
-    } else {
+    while (1) {
+        pid_t pid = waitpid(-1, &status, 0);
+        if (pid <= 0) {
+            if (pid < 0 && errno != ECHILD) {
+                perror("Error when waiting for child");
+            }
+            break;
+        }
         if ((status & 0xff) == 0) {
-            printf("Process %d was exited with status %d\n", pid, status >> 8);
+            printf(
+                "Process %d was exited with status %d\n", pid, status >> 8);
         } else if ((status & 0xff00) == 0) {
             printf(
                 "Process %d killed by signal %d %s\n",
                 pid,
                 status & 0x7f,
-                (status & 0x80) ? "with core file" : "without core file"
-            );
+                status & 0x80 ? "with core file" : "without core file");
         }
     }
 }
